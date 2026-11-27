@@ -210,6 +210,9 @@ export class GuideTechnicianService {
       .leftJoinAndSelect('process.processStates', 'processStates')
       .leftJoinAndSelect('process.establishmentContactPerson', 'establishmentContactPerson')
       .leftJoinAndSelect('process.establishmentAddress', 'establishmentAddress')
+      .leftJoinAndSelect('process.adventureModalities', 'adventureModalities')
+      .leftJoinAndSelect('process.languages', 'languages')
+      .leftJoinAndSelect('process.protectedAreas', 'protectedAreas')
 
       // Establishment
       .leftJoinAndSelect('process.establishment', 'establishment')

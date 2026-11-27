@@ -26,6 +26,9 @@ import { ProcessGuideEntity } from '@modules/core/entities/process-guide.entity'
 import { ProfessionalTitleEntity } from '@modules/core/entities/professional-title.entity';
 import { CredentialEntity } from '@modules/core/entities/credential.entity';
 import { LandTransportEntity } from '@modules/core/entities/land-transport.entity';
+import { AdventureModalityEntity } from '@modules/core/entities/adventure-modality.entity';
+import { LanguageEntity } from '@modules/core/entities/language.entity';
+import { ProtectedAreaEntity } from '@modules/core/entities/protected-area.entity';
 
 @Entity('processes', { schema: 'core' })
 export class ProcessEntity {
@@ -65,6 +68,15 @@ export class ProcessEntity {
   enabled: boolean;
 
   /** Inverse Relationship **/
+  @OneToMany(() => AdventureModalityEntity, (entity) => entity.establishment)
+  adventureModalities: AdventureModalityEntity[];
+
+  @OneToMany(() => LanguageEntity, (entity) => entity.establishment)
+  languages: LanguageEntity[];
+
+  @OneToMany(() => ProtectedAreaEntity, (entity) => entity.establishment)
+  protectedAreas: ProtectedAreaEntity[];
+
   @OneToOne(() => EstablishmentAddressEntity, (entity) => entity.process)
   establishmentAddress: EstablishmentAddressEntity;
 
