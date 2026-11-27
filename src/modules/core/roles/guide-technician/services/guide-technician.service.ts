@@ -219,9 +219,9 @@ export class GuideTechnicianService {
       .leftJoinAndSelect('establishmentAddress.province', 'province')
       .leftJoinAndSelect('establishmentAddress.canton', 'canton')
       .leftJoinAndSelect('establishmentAddress.parish', 'parish')
-      .leftJoinAndSelect('establishment.adventureModalities', 'adventureModalities')
-      .leftJoinAndSelect('establishment.languages', 'languages')
-      .leftJoinAndSelect('establishment.protectedAreas', 'protectedAreas')
+      // .leftJoinAndSelect('establishment.adventureModalities', 'adventureModalities')
+      // .leftJoinAndSelect('establishment.languages', 'languages')
+      // .leftJoinAndSelect('establishment.protectedAreas', 'protectedAreas')
       .leftJoinAndSelect('establishment.ruc', 'ruc')
 
       //User
