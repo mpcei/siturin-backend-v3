@@ -1,10 +1,7 @@
-import { IsDate, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
-import {
-  isDateValidationOptions,
-  isNotEmptyValidationOptions,
-  isStringValidationOptions,
-} from '@utils/dto-validation';
+import { IsDate, IsNotEmpty, IsObject, IsOptional, ValidateIf } from 'class-validator';
+import { isDateValidationOptions, isNotEmptyValidationOptions } from '@utils/dto-validation';
 import { Type } from 'class-transformer';
+import { CatalogueProcessesTypeEnum } from '@modules/core/utils/enums';
 
 export class ProcessDto {
   @IsObject()
@@ -34,8 +31,13 @@ export class ProcessDto {
   @IsNotEmpty(isNotEmptyValidationOptions())
   readonly driverLicense: any;
 
-  @IsObject()
+  @ValidateIf(
+    (o: ProcessDto) =>
+      o.type?.code === CatalogueProcessesTypeEnum.registration ||
+      o.type?.code === CatalogueProcessesTypeEnum.new_classification_update,
+  )
   @IsNotEmpty(isNotEmptyValidationOptions())
+  @IsObject()
   readonly professionalTitle: any;
 
   @Type(() => Date)
