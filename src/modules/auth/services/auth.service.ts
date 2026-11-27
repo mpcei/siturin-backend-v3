@@ -142,6 +142,8 @@ export class AuthService {
 
     let userLegacy = await this.authLegacyService.findUserLegacy(payload);
 
+    console.log('userlegacy', userLegacy);
+
     if (userLegacy && user && !user.passwordChanged) {
       const passwordHash = Bcrypt.hashSync(payload.password, 10);
       await this.repository.update(user.id, { password: passwordHash, passwordChanged: true });
