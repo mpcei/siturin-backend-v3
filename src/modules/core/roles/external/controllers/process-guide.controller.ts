@@ -161,7 +161,7 @@ export class ProcessGuideController {
     };
   }
 
-  @ApiOperation({ summary: 'Registration Inactivation' })
+  @ApiOperation({ summary: 'Send Mail' })
   @UseInterceptors(AnyFilesInterceptor(), ParseMultipartInterceptor)
   @Get('mail')
   async sendQaMail(@Query('cadastreId') cadastreId: string) {

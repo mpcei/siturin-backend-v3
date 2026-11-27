@@ -225,7 +225,7 @@ export class AuthService {
   }
 
   async createUserLegacy(payload: SignUpExternalDto) {
-    const url = `${this.configService.externalApis.urlLegacy}/public/api/v1/public/auth/register-external-user`;
+    const url = `${this.configService.externalApis.urlLegacy}/api/v1/public/auth/register-external-user`;
 
     const payloadLegacy = {
       username: payload.email,
