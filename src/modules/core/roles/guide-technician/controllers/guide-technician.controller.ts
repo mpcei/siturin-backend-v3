@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -14,14 +15,12 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth, User } from '@auth/decorators';
 import { GuideTechnicianService } from '@modules/core/roles/guide-technician/services/guide-technician.service';
 import { UserEntity } from '@auth/entities';
-import { PaginationDto } from '@utils/pagination';
 import { InactivationDto } from '@modules/core/roles/external/dto/process-guide/inactivation.dto';
 import { ResponseHttpInterface } from '@utils/interfaces';
 import { DocumentReviewDto } from '@modules/core/roles/guide-technician/dto/guide-technician';
 import { FindProcessesDto } from '@modules/core/roles/guide-technician/dto/guide-technician/find-processes.dto';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ParseMultipartInterceptor } from '@utils/interceptors';
-import { BaseProcessGuideDto } from '@modules/core/roles/external/dto/process-guide';
 
 @ApiTags('Guide Technician')
 @Auth()
@@ -105,10 +104,16 @@ export class GuideTechnicianController {
   @UseInterceptors(AnyFilesInterceptor(), ParseMultipartInterceptor)
   @Post('processes/inactivated')
   async createInactivation(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files: Express.Multer.File[],
     @Body('payload') payload: InactivationDto,
     @User() user: UserEntity,
   ): Promise<ResponseHttpInterface> {
+    const file = files.find((file) => file.fieldname === 'file');
+
+    if (!file) {
+      throw new BadRequestException('No se recibió el archivo');
+    }
+
     const serviceResponse = await this.service.createInactivation(payload, user, file);
 
     return {

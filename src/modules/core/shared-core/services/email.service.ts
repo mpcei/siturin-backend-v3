@@ -1,8 +1,17 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager, Repository } from 'typeorm';
 import { AuthRepositoryEnum, MailSubjectEnum } from '@utils/enums';
-import { CatalogueProcessesStateEnum, CoreRepositoryEnum, MailTemplateEnum, } from '@modules/core/utils/enums';
-import { AssignmentEntity, CadastreEntity, InternalUserEntity, ProcessEntity, } from '@modules/core/entities';
+import {
+  CatalogueProcessesStateEnum,
+  CoreRepositoryEnum,
+  MailTemplateEnum,
+} from '@modules/core/utils/enums';
+import {
+  AssignmentEntity,
+  CadastreEntity,
+  InternalUserEntity,
+  ProcessEntity,
+} from '@modules/core/entities';
 import { UserEntity } from '@auth/entities';
 import { MailService } from '@modules/common/mail/mail.service';
 import { MailDataInterface } from '@modules/common/mail/interfaces/mail-data.interface';
@@ -175,10 +184,13 @@ export class EmailService {
     }
   }
 
-  async sendProcessInactivationEmail(cadastre: CadastreEntity) {
+  async sendProcessInactivationEmail(cadastre: CadastreEntity, manager?: EntityManager) {
     // Cargar el proceso y lanzar NotFoundException si no existe
+    let processRepository = this.processRepository;
 
-    const process = await this.processRepository.findOne({
+    if (manager) processRepository = manager.getRepository(ProcessEntity);
+
+    const process = await processRepository.findOne({
       where: { id: cadastre.processId },
       relations: {
         establishment: {
@@ -194,6 +206,9 @@ export class EmailService {
       },
     });
 
+    console.log('process');
+    console.log(process);
+
     if (!process) {
       throw new NotFoundException('Trámite no encontrado');
     }
@@ -201,6 +216,7 @@ export class EmailService {
     const user = await this.userRepository.findOneBy({
       identification: process.establishment.ruc.number,
     });
+
     if (!user) {
       throw new NotFoundException('Usuario no encontrado');
     }
@@ -216,12 +232,12 @@ export class EmailService {
     // Validar correos usando un método reutilizable
     const { validRecipients, invalidRecipients } = this.extractValidEmails([
       user.email,
-      process.establishment.establishmentContactPerson.email,
+      process.establishment.establishmentContactPerson?.email,
     ]);
 
     if (validRecipients.length === 0) {
       return {
-        title: 'No se pudo entregar a ningún correo válid',
+        title: 'No se pudo entregar a ningún correo válido',
         message: invalidRecipients,
       };
     }
@@ -250,6 +266,8 @@ export class EmailService {
         message: invalidRecipients,
       };
     }
+
+    return null;
   }
 
   async sendDirectorReviewedEmail(process: ProcessEntity, assignment: AssignmentEntity) {

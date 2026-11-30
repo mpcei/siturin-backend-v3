@@ -1056,26 +1056,39 @@ export class GuideTechnicianService {
     user: UserEntity,
     file: Express.Multer.File,
   ): Promise<ResponseHttpInterface> {
-    const cadastre = await this.dataSource.transaction(async (manager) => {
+    const response = await this.dataSource.transaction(async (manager) => {
       const process = await this.saveInactivationProcess(manager, payload, user, file);
       const cadastre = await this.saveInactivationCadastre(manager, payload, process);
       const credential = await this.saveInactivationCredential(manager, payload, process);
 
-      return cadastre;
+      if (!cadastre) {
+        throw new Error();
+      }
+
+      const responseSendEmail = await this.emailService.sendProcessInactivationEmail(
+        cadastre,
+        manager,
+      );
+
+      if (responseSendEmail) {
+        return {
+          data: cadastre,
+          title: responseSendEmail.title,
+          message: responseSendEmail.message,
+        };
+      }
+
+      return null;
     });
 
-    if (!cadastre) {
-      throw new Error();
-    }
-    const responseSendEmail = await this.emailService.sendProcessInactivationEmail(cadastre);
-
-    if (responseSendEmail) {
+    if (response) {
       return {
-        data: cadastre,
-        title: responseSendEmail.title,
-        message: responseSendEmail.message,
+        data: null,
+        title: response.title,
+        message: response.message,
       };
     }
+
     return {
       data: null,
       title: 'Proceso de Inactivación completado de manera exitosa',
@@ -1093,7 +1106,6 @@ export class GuideTechnicianService {
     const processStateRepository = manager.getRepository(ProcessStateEntity);
     const catalogueRepository = manager.getRepository(CatalogueEntity);
     const inactivationCauseRepository = manager.getRepository(InactivationCauseEntity);
-    const fileRepository = manager.getRepository(FileEntity);
 
     const processOld = await processRepository.findOne({
       where: { establishmentId: payload.establishmentId },
