@@ -29,6 +29,7 @@ import { LandTransportEntity } from '@modules/core/entities/land-transport.entit
 import { AdventureModalityEntity } from '@modules/core/entities/adventure-modality.entity';
 import { LanguageEntity } from '@modules/core/entities/language.entity';
 import { ProtectedAreaEntity } from '@modules/core/entities/protected-area.entity';
+import { FileEntity } from '@modules/common/file/file.entity';
 
 @Entity('processes', { schema: 'core' })
 export class ProcessEntity {
@@ -112,6 +113,9 @@ export class ProcessEntity {
 
   @OneToOne(() => LandTransportEntity, (entity) => entity.process)
   landTransport: LandTransportEntity;
+
+  @OneToOne(() => FileEntity, (entity) => entity.modelId)
+  file: FileEntity;
 
   /** Foreign Keys **/
   @ManyToOne(() => ActivityEntity, { nullable: true })
@@ -348,6 +352,14 @@ export class ProcessEntity {
     comment: '',
   })
   hasLandUse: boolean;
+
+  @Column({
+    name: 'observation',
+    type: 'varchar',
+    nullable: true,
+    comment: 'Observacion para las inactivaciones de registro',
+  })
+  observation: string;
 
   @Column({
     name: 'id_temp',

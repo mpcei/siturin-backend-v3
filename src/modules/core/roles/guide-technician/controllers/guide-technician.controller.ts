@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UploadedFile,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth, User } from '@auth/decorators';
 import { GuideTechnicianService } from '@modules/core/roles/guide-technician/services/guide-technician.service';
@@ -8,6 +19,9 @@ import { InactivationDto } from '@modules/core/roles/external/dto/process-guide/
 import { ResponseHttpInterface } from '@utils/interfaces';
 import { DocumentReviewDto } from '@modules/core/roles/guide-technician/dto/guide-technician';
 import { FindProcessesDto } from '@modules/core/roles/guide-technician/dto/guide-technician/find-processes.dto';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { ParseMultipartInterceptor } from '@utils/interceptors';
+import { BaseProcessGuideDto } from '@modules/core/roles/external/dto/process-guide';
 
 @ApiTags('Guide Technician')
 @Auth()
@@ -88,12 +102,14 @@ export class GuideTechnicianController {
   }
 
   @ApiOperation({ summary: 'Registration Inactivation' })
+  @UseInterceptors(AnyFilesInterceptor(), ParseMultipartInterceptor)
   @Post('processes/inactivated')
   async createInactivation(
-    @Body() payload: InactivationDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Body('payload') payload: InactivationDto,
     @User() user: UserEntity,
   ): Promise<ResponseHttpInterface> {
-    const serviceResponse = await this.service.createInactivation(payload, user);
+    const serviceResponse = await this.service.createInactivation(payload, user, file);
 
     return {
       data: serviceResponse.data,
