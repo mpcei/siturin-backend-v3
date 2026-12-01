@@ -1,4 +1,4 @@
-import { IsArray, IsNotEmpty, IsObject, IsUUID, ValidateNested } from 'class-validator';
+import { IsArray, IsNotEmpty, IsObject, IsString, IsUUID, ValidateNested } from 'class-validator';
 import { isNotEmptyValidationOptions } from '@utils/dto-validation';
 import { Type } from 'class-transformer';
 import { InactivationCauseDto } from '@modules/core/roles/external/dto/process-guide/inactivation-cause.dto';
@@ -15,6 +15,10 @@ export class InactivationDto {
   @IsUUID()
   @IsNotEmpty(isNotEmptyValidationOptions())
   readonly cadastreId: string;
+
+  @IsString()
+  @IsNotEmpty(isNotEmptyValidationOptions())
+  readonly observation: string;
 
   @IsArray()
   @ValidateNested()
