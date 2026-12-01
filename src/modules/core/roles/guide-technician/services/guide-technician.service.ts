@@ -50,6 +50,7 @@ import { LanguageEntity } from '@modules/core/entities/language.entity';
 import { AdventureModalityEntity } from '@modules/core/entities/adventure-modality.entity';
 import { ProtectedAreaEntity } from '@modules/core/entities/protected-area.entity';
 import { endOfDay, isBefore, parseISO, startOfDay } from 'date-fns';
+import { FileService } from '@modules/common/file/file.service';
 
 interface InternalUserRole {
   availableInternalUser: InternalUserEntity | null;
@@ -64,7 +65,7 @@ export class GuideTechnicianService {
     @Inject(ConfigEnum.PG_DATA_SOURCE)
     private readonly dataSource: DataSource,
     private readonly cataloguesService: CataloguesService,
-
+    private readonly fileService: FileService,
     @Inject(CoreRepositoryEnum.PROCESS_REPOSITORY)
     private processRepository: Repository<ProcessEntity>,
     @Inject(CoreRepositoryEnum.ASSIGNMENT_REPOSITORY)
@@ -1053,27 +1054,41 @@ export class GuideTechnicianService {
   async createInactivation(
     payload: InactivationDto,
     user: UserEntity,
+    file: Express.Multer.File,
   ): Promise<ResponseHttpInterface> {
-    const cadastre = await this.dataSource.transaction(async (manager) => {
-      const process = await this.saveInactivationProcess(manager, payload, user);
+    const response = await this.dataSource.transaction(async (manager) => {
+      const process = await this.saveInactivationProcess(manager, payload, user, file);
       const cadastre = await this.saveInactivationCadastre(manager, payload, process);
       const credential = await this.saveInactivationCredential(manager, payload, process);
 
-      return cadastre;
+      if (!cadastre) {
+        throw new Error();
+      }
+
+      const responseSendEmail = await this.emailService.sendProcessInactivationEmail(
+        cadastre,
+        manager,
+      );
+
+      if (responseSendEmail) {
+        return {
+          data: cadastre,
+          title: responseSendEmail.title,
+          message: responseSendEmail.message,
+        };
+      }
+
+      return null;
     });
 
-    if (!cadastre) {
-      throw new Error();
-    }
-    const responseSendEmail = await this.emailService.sendProcessInactivationEmail(cadastre);
-
-    if (responseSendEmail) {
+    if (response) {
       return {
-        data: cadastre,
-        title: responseSendEmail.title,
-        message: responseSendEmail.message,
+        data: null,
+        title: response.title,
+        message: response.message,
       };
     }
+
     return {
       data: null,
       title: 'Proceso de Inactivación completado de manera exitosa',
@@ -1085,6 +1100,7 @@ export class GuideTechnicianService {
     manager: EntityManager,
     payload: InactivationDto,
     user: UserEntity,
+    file: Express.Multer.File,
   ): Promise<ProcessEntity> {
     const processRepository = manager.getRepository(ProcessEntity);
     const processStateRepository = manager.getRepository(ProcessStateEntity);
@@ -1093,6 +1109,7 @@ export class GuideTechnicianService {
 
     const processOld = await processRepository.findOne({
       where: { establishmentId: payload.establishmentId },
+      relations: { establishment: { ruc: true } },
     });
 
     if (!processOld) {
@@ -1129,6 +1146,7 @@ export class GuideTechnicianService {
     processNew.totalWomenDisability = processOld.totalWomenDisability;
     processNew.totalMen = processOld.totalMen;
     processNew.totalMenDisability = processOld.totalMenDisability;
+    processNew.observation = payload.observation;
     if (inactivationCauseType) {
       processNew.inactivationCauseTypeId = inactivationCauseType.id;
     }
@@ -1138,6 +1156,15 @@ export class GuideTechnicianService {
 
     await processRepository.softRemove(processOld);
     const processNewSave = await processRepository.save(processNew);
+
+    await this.fileService.uploadProcessFile({
+      file,
+      manager,
+      user,
+      modelId: processNewSave.id,
+      activity: 'guide',
+      ruc: processOld.establishment.ruc.number,
+    });
 
     const processState = processStateRepository.create();
     processState.processId = processNewSave.id;
