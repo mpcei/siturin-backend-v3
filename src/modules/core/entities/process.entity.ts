@@ -69,13 +69,13 @@ export class ProcessEntity {
   enabled: boolean;
 
   /** Inverse Relationship **/
-  @OneToMany(() => AdventureModalityEntity, (entity) => entity.establishment)
+  @OneToMany(() => AdventureModalityEntity, (entity) => entity.process)
   adventureModalities: AdventureModalityEntity[];
 
-  @OneToMany(() => LanguageEntity, (entity) => entity.establishment)
+  @OneToMany(() => LanguageEntity, (entity) => entity.process)
   languages: LanguageEntity[];
 
-  @OneToMany(() => ProtectedAreaEntity, (entity) => entity.establishment)
+  @OneToMany(() => ProtectedAreaEntity, (entity) => entity.process)
   protectedAreas: ProtectedAreaEntity[];
 
   @OneToOne(() => EstablishmentAddressEntity, (entity) => entity.process)
