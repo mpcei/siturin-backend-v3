@@ -1056,7 +1056,7 @@ export class GuideTechnicianService {
     user: UserEntity,
     file: Express.Multer.File,
   ): Promise<ResponseHttpInterface> {
-    const response = await this.dataSource.transaction(async (manager) => {
+    const cadastre = await this.dataSource.transaction(async (manager) => {
       const process = await this.saveInactivationProcess(manager, payload, user, file);
       const cadastre = await this.saveInactivationCadastre(manager, payload, process);
       const credential = await this.saveInactivationCredential(manager, payload, process);
@@ -1065,27 +1065,16 @@ export class GuideTechnicianService {
         throw new Error();
       }
 
-      const responseSendEmail = await this.emailService.sendProcessInactivationEmail(
-        cadastre,
-        manager,
-      );
-
-      if (responseSendEmail) {
-        return {
-          data: cadastre,
-          title: responseSendEmail.title,
-          message: responseSendEmail.message,
-        };
-      }
-
-      return null;
+      return cadastre;
     });
 
-    if (response) {
+    const responseSendEmail = await this.emailService.sendProcessInactivationEmail(cadastre);
+
+    if (responseSendEmail) {
       return {
-        data: null,
-        title: response.title,
-        message: response.message,
+        data: cadastre,
+        title: responseSendEmail.title,
+        message: responseSendEmail.message,
       };
     }
 
