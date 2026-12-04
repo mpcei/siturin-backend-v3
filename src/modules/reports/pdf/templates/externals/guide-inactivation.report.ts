@@ -13,7 +13,7 @@ export const guideInactivation = (data: any, documentValidatorUrl: string): TDoc
     message = [
       'En la ciudad de ',
       { text: data.canton.name, bold: true },
-      ', el Ministerio de Producción, Comercio Exterior e Inversiones certifica que, el señor(a) ',
+      ', el Ministerio de Desarrollo Económico y Productivo certifica que, el señor(a) ',
       { text: legalName, bold: true },
       ', de manera libre y voluntaria realiza el trámite de ',
       { text: 'Inactivacion', bold: true },
@@ -23,7 +23,7 @@ export const guideInactivation = (data: any, documentValidatorUrl: string): TDoc
     message = [
       'En la ciudad de ',
       { text: data.canton.name, bold: true },
-      ', el Ministerio de Producción, Comercio Exterior e Inversiones certifica que, de conformidad al cumplimiento del ',
+      ', el Ministerio de Desarrollo Económico y Productivo certifica que, de conformidad al cumplimiento del ',
       { text: 'Acuerdo Interministerial No. MAATE-MINTUR-2025-002', bold: true },
       ' se procedió a aplicar el Art. 9 Inactivación de registro de turismo por oficio.',
       { text: data.establishment.tradeName, bold: true },
@@ -52,7 +52,7 @@ export const guideInactivation = (data: any, documentValidatorUrl: string): TDoc
         style: 'title',
       },
       {
-        text: 'MINISTERIO DE PRODUCCIÓN, COMERCIO EXTERIOR E INVERSIONES',
+        text: 'MINISTERIO DE DESARROLLO ECONÓMICO Y PRODUCTIVO',
         style: 'subtitle',
         marginBottom: 10,
       },
@@ -142,7 +142,7 @@ export const guideInactivation = (data: any, documentValidatorUrl: string): TDoc
         margin: [15, 0, 0, 10],
       },
       {
-        text: 'Recuerde que la información proporcionada para el trámite de inactivación será verificada por el Ministerio de Producción, Comercio Exterior e Inversiones y se procederá con el inicio del proceso de sanción previstas en la ley en caso de falsedad o perjurio.',
+        text: 'Recuerde que la información proporcionada para el trámite de inactivación será verificada por el Ministerio de Desarrollo Económico y Productivo y se procederá con el inicio del proceso de sanción previstas en la ley en caso de falsedad o perjurio.',
         style: 'small',
         marginBottom: 10,
       },
