@@ -31,7 +31,7 @@ console.log(data.classifications);
         style: 'title',
       },
       {
-        text: 'MINISTERIO DE PRODUCCIÓN, COMERCIO EXTERIOR E INVERSIONES',
+        text: 'MINISTERIO DE DESARROLLO ECONÓMICO Y PRODUCTIVO',
         style: 'subtitle',
         marginBottom: 10,
       },
@@ -121,7 +121,7 @@ console.log(data.classifications);
         margin: [15, 0, 0, 10],
       },
       {
-        text: 'Recuerde que la información proporcionada para el trámite de inactivación será verificada por el Ministerio de Producción, Comercio Exterior e Inversiones y se procederá con el inicio del proceso de sanción previstas en la ley en caso de falsedad o perjurio.',
+        text: 'Recuerde que la información proporcionada para el trámite de inactivación será verificada por el Ministerio de Desarrollo Económico y Productivo y se procederá con el inicio del proceso de sanción previstas en la ley en caso de falsedad o perjurio.',
         style: 'small',
         marginBottom: 10,
       },
