@@ -26,6 +26,10 @@ import { ProcessGuideEntity } from '@modules/core/entities/process-guide.entity'
 import { ProfessionalTitleEntity } from '@modules/core/entities/professional-title.entity';
 import { CredentialEntity } from '@modules/core/entities/credential.entity';
 import { LandTransportEntity } from '@modules/core/entities/land-transport.entity';
+import { AdventureModalityEntity } from '@modules/core/entities/adventure-modality.entity';
+import { LanguageEntity } from '@modules/core/entities/language.entity';
+import { ProtectedAreaEntity } from '@modules/core/entities/protected-area.entity';
+import { FileEntity } from '@modules/common/file/file.entity';
 
 @Entity('processes', { schema: 'core' })
 export class ProcessEntity {
@@ -65,6 +69,15 @@ export class ProcessEntity {
   enabled: boolean;
 
   /** Inverse Relationship **/
+  @OneToMany(() => AdventureModalityEntity, (entity) => entity.process)
+  adventureModalities: AdventureModalityEntity[];
+
+  @OneToMany(() => LanguageEntity, (entity) => entity.process)
+  languages: LanguageEntity[];
+
+  @OneToMany(() => ProtectedAreaEntity, (entity) => entity.process)
+  protectedAreas: ProtectedAreaEntity[];
+
   @OneToOne(() => EstablishmentAddressEntity, (entity) => entity.process)
   establishmentAddress: EstablishmentAddressEntity;
 
@@ -100,6 +113,9 @@ export class ProcessEntity {
 
   @OneToOne(() => LandTransportEntity, (entity) => entity.process)
   landTransport: LandTransportEntity;
+
+  @OneToOne(() => FileEntity, (entity) => entity.modelId)
+  file: FileEntity;
 
   /** Foreign Keys **/
   @ManyToOne(() => ActivityEntity, { nullable: true })
@@ -336,6 +352,14 @@ export class ProcessEntity {
     comment: '',
   })
   hasLandUse: boolean;
+
+  @Column({
+    name: 'observation',
+    type: 'varchar',
+    nullable: true,
+    comment: 'Observacion para las inactivaciones de registro',
+  })
+  observation: string;
 
   @Column({
     name: 'id_temp',

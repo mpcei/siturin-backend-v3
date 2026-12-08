@@ -161,7 +161,7 @@ export class ProcessGuideService {
     }
 
     establishment.phone = user.phone;
-    establishment.phone = user.email;
+    establishment.email = user.email;
     await establishmentRepository.save(establishment);
 
     const establishmentAddress = establishmentAddressRepository.create();
