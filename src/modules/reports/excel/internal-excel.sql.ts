@@ -116,7 +116,7 @@ export class InternalExcelSql {
                 '' as "telefono_secundario",
                 establecimiento.latitude as "latitud",
                 establecimiento.longitude as "longitud",
-                establecimiento.email as "correo_electronico",
+                usuario.email as "correo_electronico",
                 '' as "direccion_web",
                 estado_registro.name as "estado_registro",
                 catastro.system_origin as "sistema_origen",
@@ -194,7 +194,7 @@ export class InternalExcelSql {
                     ELSE NULL
                     END AS "canton_habilitado_guia_local",
                 '' as "persona_contacto",
-                '' as "correo_persona_contacto",
+                establecimiento.email as "correo_persona_contacto",
                 tipo_tramite.name as "tipo_tramite",
                 TO_CHAR(proceso.registered_at, 'YYYY-MM-DD') as "fecha_tramite",
                 '' as "modificacion_sistema",
